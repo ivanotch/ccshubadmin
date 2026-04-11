@@ -27,7 +27,7 @@ export default function SideBar() {
         { name: "Feedback", href: "/admin/feedback", icon: MessageSquare },
         { name: "Inbox", href: "/admin/inbox", icon: Inbox },
         { name: "Messages", href: "/admin/messages", icon: Mail },
-        { name: "Event History", href: "/admin/event-history", icon: History },
+        { name: "Event History", href: "/admin/history", icon: History },
     ]
 
 
@@ -38,7 +38,7 @@ export default function SideBar() {
             <div>
 
                 {/* Logo */}
-                <div className="flex items-center gap-3 px-6 py-6 border-b">
+                <div className="flex items-center gap-3 px-6 py-4 border-b-1">
                     <Image
                         src="/ccslogo.jpg"
                         alt="ccs logo"
