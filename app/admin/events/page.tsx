@@ -1,38 +1,50 @@
-
-import EventClient from './EventClient'
-import { collection, getDocs } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
-import { Event } from "@/types/events"
-import { Timestamp } from "firebase/firestore"
+import EventClient from "./EventClient";
+import { getAllEvents } from "@/app/actions/eventActions";
+import { getAllSchoolYear } from "@/app/actions/schoolYearActions";
 
 export default async function Page() {
-    const snapshot = await getDocs(collection(db, "events"))
+  const [eventsData, schoolYearsData] = await Promise.all([
+    getAllEvents(),
+    getAllSchoolYear(),
+  ]);
 
-    const events: Event[] = snapshot.docs.map(doc => {
-        const data = doc.data()
+  // ✅ Clean events (remove nulls, Firestore refs, etc.)
+  const safeEvents = eventsData.map((event) => ({
+    id: event.id,
+    title: event.title ?? "",
+    description: event.description ?? "",
 
-        return {
-            id: doc.id,
-            title: data.title ?? '',
-            description: data.description ?? '',
-            date: data.date ?? '',
-            start_time: data.start_time ?? '',
-            end_time: data.end_time ?? '',
-            imageUrl: data.imageUrl ?? '',
-            price: data.price ?? 0,
-            department: data.department ?? '',
-            participant_type: data.participant_type ?? '',
-            location: data.location ?? '',
-            requirements: data.requirements ?? '',
-            attendeesLimit: data.attendeesLimit ?? null,
-            status: data.status ?? 'Upcoming',
+    date: event.date ?? null,
+    start_time: event.start_time ?? "",
+    end_time: event.end_time ?? "",
 
-            // ✅ FIX HERE
-            createdAt: data.createdAt instanceof Timestamp
-                ? data.createdAt.toDate().toISOString()
-                : null
-        }
-    })
+    imageUrl: event.imageUrl ?? "",
+    price: event.price ?? 0,
 
-    return <EventClient initialEvents={events} />
+    department: event.department ?? "",
+    participant_type: event.participant_type ?? "",
+    location: event.location ?? "",
+    requirements: event.requirements ?? "",
+
+    attendeesLimit: event.attendeesLimit ?? null,
+    status: event.status ?? "",
+
+    createdAt: event.createdAt ?? null,
+    school_year_id: event.school_year_id ?? null,
+  }));
+
+  // ✅ Clean school years
+  const safeSchoolYears = schoolYearsData.map((sy) => ({
+    id: sy.id,
+    start_year: sy.start_year ?? "",
+    end_year: sy.end_year ?? "",
+    is_active: sy.is_active ?? false,
+  }));
+
+  return (
+    <EventClient
+      initialEvents={safeEvents}
+      schoolYears={safeSchoolYears}
+    />
+  );
 }
